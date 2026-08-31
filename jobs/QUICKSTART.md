@@ -438,4 +438,11 @@ scp YOUR_TACC_USERNAME@vista.tacc.utexas.edu:~/gpu_matmul.eJOBID .
 - Remote Desktop is **not** required. See [https://docs.tacc.utexas.edu](https://docs.tacc.utexas.edu) for more on remote desktop.
 - `python3 gpu_matmul.py` on **login** → STRICTLY against TACC policy; use `sbatch` or `idev`. Once again do not run scripts on a login node, always queue the job.
 
+## Other Allocations
+
+- `lonestar6 = ssh USER@ls6.tacc.utexas.edu` + hmac -sha2 for windows
+- `stampede3 = ssh USER@stampede3.tacc.utexas.edu` + hmac -sha2 for windows
+- `corral = ssh USER@data.tacc.utexas.edu`+ hmac -sha2 for windows  
+  
 More detail: [https://docs.tacc.utexas.edu/hpc/vista/](https://docs.tacc.utexas.edu/hpc/vista/) and [https://docs.tacc.utexas.edu/hpc/vista/jobmanagement/](https://docs.tacc.utexas.edu/hpc/vista/jobmanagement/)
+
