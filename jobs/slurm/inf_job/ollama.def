@@ -1,0 +1,35 @@
+Bootstrap: docker
+From: ubuntu:22.04
+
+# Inference image for TACC: Lonestar6 (amd64), Stampede3 (amd64), Vista (arm64).
+# ubuntu:22.04 and the Ollama installer are multi-arch; Apptainer pulls the
+# native architecture when you build on that system's compute node.
+#
+#   module load tacc-apptainer
+#   apptainer build $SCRATCH/ollama.${TACC_SYSTEM}.$(uname -m).sif inf_job/ollama.def
+#
+# Do not copy a SIF between systems. Do not FROM nvidia/cuda (amd64-centric,
+# CUDA patch levels differ). GPU access is host NVIDIA drivers via apptainer --nv
+# on NVIDIA queues only (LS6 gpu-a100/gpu-h100, S3 h100, Vista gh).
+# Stampede3 pvc is Intel GPU: CPU inference, never --nv.
+
+%help
+    Ollama serve for isolated inf_job runs. Build on the target TACC system.
+
+%post
+    set -euo pipefail
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends curl ca-certificates
+    curl -fsSL https://ollama.com/install.sh | sh
+    ollama --version
+    echo "built_arch=$(uname -m)"
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export PYTHONUNBUFFERED=1
+    # Host NVIDIA libs come from apptainer --nv. LS6 AMD CPUs may export ROCm
+    # vars that make Ollama skip CUDA; the runtime unsets those on NVIDIA queues.
+
+%runscript
+    exec ollama serve

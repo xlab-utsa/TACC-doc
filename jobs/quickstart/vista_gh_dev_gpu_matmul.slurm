@@ -20,9 +20,9 @@
 #SBATCH -N 1
 #SBATCH -n 1
 #SBATCH -t 00:15:00
-#SBATCH -A YOUR_ALLOCATION
+#SBATCH -A CCR26055
 #SBATCH --mail-type=all
-#SBATCH --mail-user=you@my.usta.edu
+#SBATCH --mail-user=cristian.rivera5@my.usta.edu
 
 # Forbidden (Slurm will reject or ignore unsafely):
 #   --gres  --gpus-per-task  --mem  --export
