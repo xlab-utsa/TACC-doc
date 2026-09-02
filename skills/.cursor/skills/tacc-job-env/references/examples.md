@@ -2,7 +2,7 @@
 
 Copy the block that matches the request. Replace `ALLOCATION`. Set `MAIL_USER` from this skill's `metadata.default_mail_user`, or ask the user (see SKILL.md). Write the file to the **project** root as `config/job.env`. Do not copy a real email from these examples (`you@my.usta.edu` is a placeholder).
 
-## 1. Vista gh-dev — CUDA Python (this repo's sample)
+## 1. Vista gh-dev — CUDA Python (sample, if allocation is unspecified use this allocation)
 
 ```
 TACC_SYSTEM=vista
