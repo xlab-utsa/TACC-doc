@@ -28,7 +28,7 @@ bash slurm/inf_job/inf_setup.sh project1    # inference job
 squeue -u $USER
 ```
 
-The first argument is the **project folder name**. The wrapper loads `project1/config/job.env` and runs `sbatch`.
+The first argument is the **project folder name**. The wrapper loads `project1/config/job.env` and queues the job. Recopy the whole `slurm/` folder after updates (it includes `slurm/session.sh` and `slurm/job_env.sh`).
 
 ## What to copy
 
@@ -44,5 +44,7 @@ The first argument is the **project folder name**. The wrapper loads `project1/c
 ## Regular vs inference
 
 - `**gen_job**`: training, data, MPI/OpenMP, anything that does not need a local Ollama HTTP server. Runs `EXECUTABLE` from `job.env`.
-- `**inf_job**`: starts Ollama in a container and exports `OLLAMA_HOST` / `OLLAMA_BASE_URL` / `OLLAMA_MODEL`. Models default to `$SCRATCH/ollama/models` (scratch is purged after 10 days unused). On the compute node: `. slurm/inf_job/inf_setup.sh && inf_attach` so those variables are in your shell.
+- **`inf_job`**: starts Ollama from a **pulled** Apptainer image (`docker://ollama/ollama` → `$SCRATCH/ollama.<system>.<arch>.sif`). TACC does not allow sudo, so do not `apt-get` inside `%post` on the cluster (see `slurm/inf_job/README.md`). Models: `$SCRATCH/ollama/models`. On the compute node: `. slurm/inf_job/inf_setup.sh && inf_attach`.
+
+Python packages: if the project has `requirements.txt`, `session.sh` creates/reuses `python3 -m venv` on **`$SCRATCH/venvs/…`** (TACC’s documented location; never `$WORK`). Pip unpack uses node `/tmp`. Inference jobs wait until `OLLAMA_MODEL` is listed before `EXECUTABLE`. See `slurm/inf_job/README.md`.
 

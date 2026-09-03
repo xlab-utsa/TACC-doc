@@ -1,35 +1,34 @@
 Bootstrap: docker
-From: ubuntu:22.04
+From: ollama/ollama
 
-# Inference image for TACC: Lonestar6 (amd64), Stampede3 (amd64), Vista (arm64).
-# ubuntu:22.04 and the Ollama installer are multi-arch; Apptainer pulls the
-# native architecture when you build on that system's compute node.
+# TACC inf_job does NOT `apptainer build` this file on compute nodes.
+# inf_setup.sh uses `apptainer pull docker://ollama/ollama` instead.
 #
-#   module load tacc-apptainer
-#   apptainer build $SCRATCH/ollama.${TACC_SYSTEM}.$(uname -m).sif inf_job/ollama.def
+# Why: TACC logins/compute nodes have no sudo, users are not in /etc/subuid,
+# and `fakeroot` is not installed. A %post that runs apt-get then fails with
+# setgroups/seteuid (your Vista log). TACC's own container docs tell you to
+# pull a prebuilt Docker image, not to bootstrap with apt as an unprivileged user.
 #
-# Do not copy a SIF between systems. Do not FROM nvidia/cuda (amd64-centric,
-# CUDA patch levels differ). GPU access is host NVIDIA drivers via apptainer --nv
-# on NVIDIA queues only (LS6 gpu-a100/gpu-h100, S3 h100, Vista gh).
-# Stampede3 pvc is Intel GPU: CPU inference, never --nv.
+# Sources (verify on TACC):
+#   https://docs.tacc.utexas.edu/aiml/containers/
+#     module load tacc-apptainer
+#     apptainer pull output.sif docker://...
+#     apptainer is only on compute nodes
+#   https://docs.tacc.utexas.edu/aiml/pytorch/
+#     install software as root in the image, then run that image on HPC
+#   https://life-sciences-ml-at-tacc.readthedocs.io/en/v2025-05-19.1/section4/running_containers_on_hpc.html
+#     sudo is not allowed; you can pull a Docker image on HPC
+#   https://apptainer.org/docs/user/latest/fakeroot.html
+#     without subuid mappings, apt/chown in %post needs host fakeroot
+#
+# Do not copy a SIF between TACC systems (Vista aarch64 vs LS6/S3 amd64).
+# GPU: host NVIDIA drivers via apptainer --nv on NVIDIA queues only.
 
 %help
-    Ollama serve for isolated inf_job runs. Build on the target TACC system.
-
-%post
-    set -euo pipefail
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update
-    apt-get install -y --no-install-recommends curl ca-certificates
-    curl -fsSL https://ollama.com/install.sh | sh
-    ollama --version
-    echo "built_arch=$(uname -m)"
-    rm -rf /var/lib/apt/lists/*
+    Official Ollama image. On TACC, obtain it with apptainer pull (see inf_setup.sh).
 
 %environment
     export PYTHONUNBUFFERED=1
-    # Host NVIDIA libs come from apptainer --nv. LS6 AMD CPUs may export ROCm
-    # vars that make Ollama skip CUDA; the runtime unsets those on NVIDIA queues.
 
 %runscript
     exec ollama serve

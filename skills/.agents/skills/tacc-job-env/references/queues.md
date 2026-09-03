@@ -22,9 +22,9 @@ Windows: `ssh -m hmac-sha2-512 USER@HOST` and `scp -o MACs=hmac-sha2-512 ...`. M
 | Variable | Role | Notes |
 | --- | --- | --- |
 | `$HOME` | Small permanent | Backed up. Not for parallel I/O. |
-| `$WORK` | Global Lustre (Stockyard) | ~1 TB / 3e6 files across TACC. Not backed up. OK for installs you keep. |
-| `$SCRATCH` | Local scratch | No quota. **Purged after 10 days unused.** Prefer for job I/O. |
-| `/tmp` | Node-local | Dies with the job/node. |
+| `$WORK` | Global Lustre (Stockyard) | ~1 TB / 3e6 files across TACC. Not backed up. **Not** for Python/Conda ([software](https://docs.tacc.utexas.edu/basics/software/), [conda](https://docs.tacc.utexas.edu/aiml/conda/)). |
+| `$SCRATCH` | Local scratch | No quota. **Purged after 10 days unused.** Prefer for job I/O. TACC’s venv/conda installs live here. |
+| `/tmp` | Node-local | Local to the node; **purged at job end** ([managing I/O](https://docs.tacc.utexas.edu/tutorials/managingio/), [LS6](https://docs.tacc.utexas.edu/hpc/lonestar6/), [Vista](https://docs.tacc.utexas.edu/hpc/vista/)). Wrappers use this for pip unpack only. |
 
 Quotas (approx.): Vista `$HOME` 23 GB / 500k files; Stampede3 `$HOME` 15 GB / 300k files; Lonestar6 `$HOME` ~10 GB. Check `/usr/local/etc/taccinfo`. Vista `$HOME`/`$SCRATCH` are VAST (no Lustre striping). Lonestar6 `$SCRATCH` is BeeGFS. `$WORK` is Lustre on all three.
 
@@ -61,7 +61,7 @@ Typical `MODULES`:
 - GPU CUDA/Python (this repo): `gcc cuda python3`
 - GPU newer toolchain: `gcc/15.1.0 cuda python3/3.11.8` (pin only if needed)
 - CPU / MPI: `gcc` or `nvidia` + `ompi` (`module spider nvidia`, `module spider ompi`)
-- ML venv: load `gcc cuda python3` on a **compute** node (`idev` or batch), then create venv on `$SCRATCH` or `$WORK`
+- Python deps: load `gcc cuda python3` on a **compute** node; wrappers `python3 -m venv` on `$SCRATCH/venvs/…` and `pip install -r requirements.txt`. Optional `PYTHON_VENV` must be under `$SCRATCH`. Never `$WORK`.
 
 `LAUNCH_MODE=gpu` → `gh` or `gh-dev`. `LAUNCH_MODE=mpi`/`openmp` on CPU → `gg`.
 

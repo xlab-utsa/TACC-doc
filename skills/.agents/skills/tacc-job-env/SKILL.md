@@ -73,7 +73,7 @@ job.env progress:
 - **Unknown runtime:** set `WALLTIME` to the **queue maximum** (48 h production, 2 h on `*-dev` / `development` / `skx-dev` / `gh-dev`). Do not default production to 15 minutes unless it is a smoke test.
 - **May exceed queue max even at max nodes:** tell the user **checkpointing or `DEPENDENCY` job chaining is required**. Still set `WALLTIME` to the queue max.
 
-**Step 2 — Write `config/job.env`.** Start from [assets/job.env.example](assets/job.env.example). Filled samples: [references/examples.md](references/examples.md).
+**Step 2 — Write `config/job.env`.** Start from [assets/job.env.example](assets/job.env.example). Filled samples: [references/examples.md](references/examples.md). Optional `PYTHON_VENV` must be under `$SCRATCH`. Default: `$SCRATCH/venvs/<system>.<arch>.py<ver>/<project>` ([TACC venv](https://docs.tacc.utexas.edu/aiml/venv/)). Never `$WORK`.
 
 **Step 3 — Validate.** From this skill's directory:
 
@@ -90,7 +90,7 @@ POSIX dotenv / bash `source` file:
 - UTF-8, Unix LF, no BOM, no CRLF
 - One `KEY=VALUE` per line. Optional `export ` prefix is allowed
 - No spaces around `=`
-- Double-quote values that contain spaces or `#`
+- Double-quote values that contain spaces or `#` (`MODULES="gcc cuda python3"`). The TACC wrappers also accept unquoted rest-of-line values; do not `source` job.env in a shell yourself.
 - Comments: a line whose first non-whitespace char is `#`
 - KEY: `[A-Za-z_][A-Za-z0-9_]*`
 - Values: no command substitution (`$()`, backticks)
@@ -134,7 +134,8 @@ Either `NTASKS` **or** `NTASKS_PER_NODE` is required; if both are set, `NTASKS` 
 | `EXECUTABLE` | launch | Command to run |
 | `EXECUTABLE_ARGS` | launch | Args only |
 | `COPY_INPUTS` | staging | Space-separated files to copy from the **project root** |
-| `PYTHON_VENV` | runtime | Activate after modules |
+| `PYTHON_VENV` | runtime | Optional. Must be under `$SCRATCH`. Default `$SCRATCH/venvs/<system>.<arch>.py<ver>/<project>`. Never `$WORK`. |
+| `REQUIREMENTS_FILE` | runtime | Optional. Default `<project>/requirements.txt`. `pip install -r` into the ephemeral venv. |
 
 `LAUNCH_MODE` meaning (the consumer implements the command):
 

@@ -8,13 +8,19 @@
 #SBATCH -t 00:01:00
 
 # Generic compute job. Prefer: bash slurm/gen_job/job_setup.sh <project>
-# Loads <project>/config/job.env (sbatch passes that path as $1).
+# sbatch copies this file to /var/spool/slurmd/job*/slurm_script, so
+# BASH_SOURCE is not gen_job/. Submit passes: $1=job.env $2=absolute gen_job dir.
 
 set -euo pipefail
 
-_GEN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+JOB_ENV="${1:?sbatch must pass the job.env path as \$1}"
+_GEN_DIR="${2:?sbatch must pass the gen_job directory as \$2}"
+if [ ! -f "${_GEN_DIR}/job_setup.sh" ]; then
+    echo "error: job_setup.sh not at ${_GEN_DIR}/job_setup.sh" >&2
+    exit 1
+fi
 # shellcheck disable=SC1091
 . "${_GEN_DIR}/job_setup.sh"
 
-load_job_env "${1:-${JOB_ENV:-}}"
+load_job_env "${JOB_ENV}"
 job_run
